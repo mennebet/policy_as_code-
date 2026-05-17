@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-test
+spec:
+  securityContext:
+    runAsNonRoot: true
+
+  volumes:
+  - name: host-volume
+    hostPath:
+      path: /
+
+  containers:
+  - name: nginx
+    image: nginxinc/nginx-unprivileged:stable-alpine
+
+    volumeMounts:
+    - mountPath: /host
+      name: host-volume
+
+    securityContext:
+      privileged: false
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities:
+        drop:
+        - ALL
+
+    resources:
+      limits:
+        cpu: "100m"
+        memory: "128Mi"

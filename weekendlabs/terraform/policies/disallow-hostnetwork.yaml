@@ -1,0 +1,19 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-hostnetwork
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: block-hostnetwork
+      match:
+        any:
+        - resources:
+            kinds:
+            - Pod
+      validate:
+        message: "Host network is not allowed."
+        pattern:
+          spec:
+            X(hostNetwork): true
